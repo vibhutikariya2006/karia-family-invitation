@@ -345,7 +345,7 @@ function InvitationCard({ onContinue, onBack }) {
         transition={{ delay: 0.5, duration: 1 }}
       >
         <img
-          src="/images/invitation-card.jpg"
+          src="/images/invitation-card.webp"
           alt="Morning Nav Chandi Yagna invitation"
         />
       </motion.div>
@@ -359,7 +359,7 @@ function InvitationCard({ onContinue, onBack }) {
         transition={{ duration: 1 }}
       >
         <img
-          src="/images/evening-invitation.jpg"
+          src="/images/evening-invitation.webp"
           alt="Evening Shrinathji celebration invitation"
         />
       </motion.div>

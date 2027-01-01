@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Karia Family//Home Celebration//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:morning@karia-family.com
+DTSTAMP:20270101T143911Z
+DTSTART;TZID=Asia/Kolkata:20270122T070000
+DTEND;TZID=Asia/Kolkata:20270122T133000
+SUMMARY:Nav Chandi Yagna
+DESCRIPTION:Purnahuti at 12:30 PM\\nVenue: Hari Sadan\\nAddress: Plot 289–292\, Sanjay Vatika\, Street 4\, Neel City Campus\, near Saurashtra University Road\, Rajkot\, Gujarat\, India\\nDirections: https://maps.app.goo.gl/ZWxPzv1uwZRd7gym8
+LOCATION:Hari Sadan\, Plot 289–292\, Sanjay Vatika\, Street 4\, Neel City Campus\, near Saurashtra University Road\, Rajkot\, Gujarat\, India
+URL:https://maps.app.goo.gl/ZWxPzv1uwZRd7gym8
+STATUS:CONFIRMED
+END:VEVENT
+END:VCALENDAR

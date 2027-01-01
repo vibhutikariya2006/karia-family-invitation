@@ -1,9 +1,18 @@
 
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, MapPin, Clock, Navigation } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  MapPin,
+  Clock,
+  Navigation,
+  CalendarPlus,
+  Download,
+} from 'lucide-react';
 
 const events = [
   {
+    id: 'morning',
     type: 'MORNING CELEBRATION',
     title: 'Nav Chandi Yagna',
     date: 'Friday, 22 January 2027',
@@ -13,8 +22,11 @@ const events = [
     address:
       'Plot 289–292, Sanjay Vatika, Street 4, Neel City Campus, near Saurashtra University Road, Rajkot, Gujarat, India',
     mapUrl: 'https://maps.app.goo.gl/ZWxPzv1uwZRd7gym8',
+    start: '20270122T070000',
+    end: '20270122T133000',
   },
   {
+    id: 'evening',
     type: 'EVENING CELEBRATION',
     title: 'Maha Prasad & Shrinathji Ni Jhanki',
     date: 'Friday, 22 January 2027',
@@ -24,8 +36,91 @@ const events = [
     address:
       'Near Arjun School, Nyari Dam Road, Vajdi, Kalavad Road, Rajkot 360005, Gujarat, India',
     mapUrl: 'https://maps.app.goo.gl/ugU9aEBci22jnPN36',
+    start: '20270122T190000',
+    end: '20270123T000000',
   },
 ];
+
+function escapeICS(value) {
+  return String(value)
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+}
+
+function getGoogleCalendarUrl(event) {
+  const details = [
+    event.extra,
+    `Venue: ${event.venue}`,
+    `Address: ${event.address}`,
+    `Directions: ${event.mapUrl}`,
+  ].join('\n');
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: event.title,
+    dates: `${event.start}/${event.end}`,
+    details,
+    location: event.address,
+    ctz: 'Asia/Kolkata',
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+
+function downloadCalendarFile(event) {
+  const formatDate = (date) =>
+    date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+
+  const now = formatDate(new Date());
+
+  const description = [
+    event.extra,
+    `Venue: ${event.venue}`,
+    `Address: ${event.address}`,
+    `Directions: ${event.mapUrl}`,
+  ].join('\\n');
+
+  const calendarContent = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Karia Family//Home Celebration//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${event.id}@karia-family.com`,
+    `DTSTAMP:${now}`,
+    `DTSTART;TZID=Asia/Kolkata:${event.start}`,
+    `DTEND;TZID=Asia/Kolkata:${event.end}`,
+    `SUMMARY:${escapeICS(event.title)}`,
+    `DESCRIPTION:${escapeICS(description)}`,
+    `LOCATION:${escapeICS(event.venue + ', ' + event.address)}`,
+    `URL:${event.mapUrl}`,
+    'STATUS:CONFIRMED',
+    'END:VEVENT',
+    'END:VCALENDAR',
+    ''
+  ].join('\r\n');
+
+  const blob = new Blob([calendarContent], {
+    type: 'text/calendar;charset=utf-8',
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = `${event.id}-celebration.ics`;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 
 function EventDetails({ onContinue, onBack }) {
   return (
@@ -54,7 +149,7 @@ function EventDetails({ onContinue, onBack }) {
         {events.map((event, index) => (
           <motion.article
             className="event-card"
-            key={event.type}
+            key={event.id}
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -93,6 +188,30 @@ function EventDetails({ onContinue, onBack }) {
               <Navigation size={18} />
               Get Directions
             </a>
+
+            {/* Calendar Buttons */}
+            <div className="event-calendar-actions">
+
+              <button
+                type="button"
+                className="calendar-button"
+                onClick={() => downloadCalendarFile(event)}
+              >
+                <CalendarPlus size={18} />
+                Add to Calendar
+              </button>
+
+              <a
+                href={getGoogleCalendarUrl(event)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="google-calendar-button"
+              >
+                <Download size={17} />
+                Google Calendar
+              </a>
+
+            </div>
 
           </motion.article>
         ))}
@@ -138,9 +257,7 @@ function EventDetails({ onContinue, onBack }) {
             Previous
           </button>
 
-          <button
-            onClick={onContinue}
-          >
+          <button onClick={onContinue}>
             Confirm Your Presence
             <ArrowRight size={18} />
           </button>
