@@ -1,30 +1,64 @@
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Music2, VolumeX } from 'lucide-react';
 import './MusicButton.css';
 
 function MusicButton() {
   const audioRef = useRef(null);
+  const startedRef = useRef(false);
   const [isPlaying, setIsPlaying] = useState(false);
 
- 
-const toggleMusic = async () => {
-  if (!audioRef.current) return;
+  useEffect(() => {
+    const startMusic = async () => {
+      const audio = audioRef.current;
 
-  if (isPlaying) {
-    audioRef.current.pause();
-    setIsPlaying(false);
-  } else {
-    try {
-      audioRef.current.currentTime = 60;
-      await audioRef.current.play();
-      setIsPlaying(true);
-    } catch (error) {
-      console.error('Unable to play music:', error);
+      if (!audio || startedRef.current) return;
+
+      try {
+        if (audio.readyState >= 1) {
+          audio.currentTime = 35;
+        } else {
+          audio.addEventListener(
+            'loadedmetadata',
+            () => {
+              audio.currentTime = 35;
+            },
+            { once: true }
+          );
+        }
+
+        await audio.play();
+        startedRef.current = true;
+        setIsPlaying(true);
+      } catch (error) {
+        console.log('Music playback requires user interaction:', error);
+      }
+    };
+
+    window.addEventListener('start-invitation-music', startMusic);
+
+    return () => {
+      window.removeEventListener('start-invitation-music', startMusic);
+    };
+  }, []);
+
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      try {
+        await audio.play();
+        startedRef.current = true;
+        setIsPlaying(true);
+      } catch (error) {
+        console.error('Unable to play music:', error);
+      }
     }
-  }
-};
-
+  };
 
   return (
     <>
@@ -40,10 +74,14 @@ const toggleMusic = async () => {
       <button
         className={`music-button ${isPlaying ? 'playing' : ''}`}
         onClick={toggleMusic}
-        aria-label={isPlaying ? 'Turn music off' : 'Turn music on'}
-        title={isPlaying ? 'Turn music off' : 'Turn music on'}
+        aria-label={isPlaying ? 'Mute music' : 'Play music'}
+        title={isPlaying ? 'Mute music' : 'Play music'}
       >
-        {isPlaying ? <Music2 size={23} /> : <VolumeX size={23} />}
+        {isPlaying ? (
+          <Music2 size={23} />
+        ) : (
+          <VolumeX size={23} />
+        )}
       </button>
     </>
   );

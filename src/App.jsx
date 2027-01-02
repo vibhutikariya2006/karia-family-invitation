@@ -37,7 +37,16 @@ function App() {
     <main className="app">
       {stage === 0 && <CurtainIntro onComplete={finishCurtain} />}
 
-      {stage === 1 && <Opening onEnter={goNext} />}
+      {stage === 1 && (
+  <Opening
+    onEnter={() => {
+      window.dispatchEvent(
+        new Event('start-invitation-music')
+      );
+      goNext();
+    }}
+  />
+)}
 
       {stage === 2 && (
         <HomeReveal onContinue={goNext} onBack={goBack} />
