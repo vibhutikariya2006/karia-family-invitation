@@ -59,6 +59,11 @@ function MusicButton() {
       }
     }
   };
+  useEffect(() => {
+  if (audioRef.current) {
+    audioRef.current.volume = 0.2;
+  }
+}, []);
 
   return (
     <>
@@ -67,6 +72,8 @@ function MusicButton() {
         src="/music/background.mp3"
         loop
         preload="auto"
+          volume={0.2}
+
         onPause={() => setIsPlaying(false)}
         onPlay={() => setIsPlaying(true)}
       />
